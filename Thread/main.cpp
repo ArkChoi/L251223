@@ -105,4 +105,4 @@ int main()
 	return 0;
 }
 
-//나중에 확장은 std::atomic - SpinLock 구현 및 설명이라고
+//나중에 확장은 std::atomic - SpinLock 구현 및 설명 하라고..
