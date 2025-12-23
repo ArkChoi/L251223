@@ -7,24 +7,27 @@
 
 int Number = 0;
 
-std::mutex NumberMutex;
+std::mutex NumberMutex; //선언
 
 void IncresementThread()
 {
 	for (int i=0; i < 1000000; ++i)
 	{
-		NumberMutex.lock(); //크리티컬 섹션과 같은 역활, 여기서는 락 건다고 한다.
+		std::lock_guard<std::mutex> lock(NumberMutex); //Scope(Block) 지나가면 자동으로 락이 풀리는 뮤텍스 락이라고 한다. 
+		// 위 설명 이어간다. | 보통 실무에서 사용함 | 하드웨어가 지원하는 기능이라고 한다. (구형 CPU 경우 안될때도 가끔 있음) | 구조는 스핀락이라고 한다.
+		//NumberMutex.lock(); //크리티컬 섹션과 같은 역활, 여기서는 락 건다고 한다.
 		Number++;
-		NumberMutex.unlock();
+		//NumberMutex.unlock();
 	}
 }
 void DecresementThread()
 {
 	for (int i = 0; i < 1000000; ++i)
 	{
-		NumberMutex.lock();
+		std::lock_guard<std::mutex> lock(NumberMutex);
+		//NumberMutex.lock();
 		Number--;
-		NumberMutex.unlock();
+		//NumberMutex.unlock();
 	}
 }
 
