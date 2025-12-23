@@ -13,6 +13,8 @@ CRITICAL_SECTION PlayerListCS;
 
 std::map<SOCKET, SOCKADDR_IN> PlayerList;
 
+std::string PrintAddress(SOCKET InSocket);
+
 unsigned WorkerThread(void* Arg)
 {
 	SOCKET ClientSocket = *(SOCKET*)Arg;
@@ -32,7 +34,7 @@ unsigned WorkerThread(void* Arg)
 			EnterCriticalSection(&PlayerListCS);
 			PlayerList.erase(ClientSocket);
 			LeaveCriticalSection(&PlayerListCS);
-			continue;
+			break;
 		}
 
 		else if (RecvBytes < 0)
@@ -42,19 +44,21 @@ unsigned WorkerThread(void* Arg)
 			EnterCriticalSection(&PlayerListCS);
 			PlayerList.erase(ClientSocket);
 			LeaveCriticalSection(&PlayerListCS);
-			continue;
+			break;
 		}
 
 		//std::cout << "Client send : " << Buffer << std::endl;
 
 		EnterCriticalSection(&PlayerListCS); 
 		//서버가 전체에게 다보냄
-		for (auto Pair : PlayerList)
+		for (const auto& Pair : PlayerList) //const auto& <- 문법적으로 더 빠른 탐색이라고 , 나중에 정리 ㄱㄱ
 		{
 			int SendBytes = send(Pair.first, Buffer, RecvBytes, 0); //없으면 탐색도중 이터레이터가 깨져서 Bad Case 기준 꺼질 수 있다고 한다.
 		}
 		LeaveCriticalSection(&PlayerListCS);
 	}
+
+	return 0;
 }
 
 std::string PrintAddress(SOCKET InSocket)
